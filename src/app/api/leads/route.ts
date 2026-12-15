@@ -192,7 +192,7 @@ async function handleLeadSubmission(req: NextRequest) {
     const crmApiKey = process.env.CRM_LEAD_API_KEY || '';
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    const timeoutId = setTimeout(() => controller.abort(), 25000);
 
     let crmResponse: Response;
     try {
@@ -212,9 +212,9 @@ async function handleLeadSubmission(req: NextRequest) {
       return NextResponse.json(
         {
           ok: false,
-          error: 'network_error',
+          error: 'temporary_unavailable',
           message:
-            'Unable to submit enquiry to CRM right now. Please try again or contact us via WhatsApp.',
+            'We could not complete your request just now. Please try again in a moment or tap WhatsApp below to connect with our Kerala specialist.',
         },
         { status: 502 },
       );
@@ -237,7 +237,7 @@ async function handleLeadSubmission(req: NextRequest) {
         ok: true,
         enquiry_id: crmResult.enquiry_id || crmResult.enquiryCode || null,
         assigned_emp_id: crmResult.assigned_emp_id || null,
-        message: crmResult.message || 'Lead saved in CRM.',
+        message: crmResult.message || 'Thank you! Your enquiry has been received.',
       });
     }
 
@@ -252,7 +252,7 @@ async function handleLeadSubmission(req: NextRequest) {
         {
           ok: false,
           error: 'validation_failed',
-          message: crmResult?.message || 'The submitted details could not be validated by CRM.',
+          message: crmResult?.message || 'Please check your details and try again.',
           fields: crmResult?.fields || undefined,
         },
         { status: 422 },
@@ -263,8 +263,9 @@ async function handleLeadSubmission(req: NextRequest) {
       return NextResponse.json(
         {
           ok: false,
-          error: 'crm_auth_error',
-          message: 'Unable to submit enquiry to CRM. Please try again or contact us via WhatsApp.',
+          error: 'temporary_unavailable',
+          message:
+            'We could not complete your request just now. Please try again in a moment or tap WhatsApp below to connect with our Kerala specialist.',
         },
         { status: 500 },
       );
@@ -273,10 +274,9 @@ async function handleLeadSubmission(req: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: 'crm_error',
+        error: 'temporary_unavailable',
         message:
-          crmResult?.message ||
-          'Unable to submit enquiry to CRM. Please try again or contact us via WhatsApp.',
+          'We could not complete your request just now. Please try again in a moment or tap WhatsApp below to connect with our Kerala specialist.',
       },
       { status: 500 },
     );
@@ -286,7 +286,8 @@ async function handleLeadSubmission(req: NextRequest) {
       {
         ok: false,
         error: 'server_error',
-        message: 'Unable to submit enquiry to CRM. Please try again or contact us via WhatsApp.',
+        message:
+          'We could not complete your request just now. Please try again in a moment or tap WhatsApp below to connect with our Kerala specialist.',
       },
       { status: 500 },
     );

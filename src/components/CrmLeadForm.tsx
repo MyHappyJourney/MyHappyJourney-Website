@@ -349,7 +349,7 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
     } else {
       setErrorMessage(
         result.message ||
-          'Unable to submit enquiry to CRM. Please try again or contact us via WhatsApp.'
+          'We could not complete your request just now. Please try again or tap WhatsApp below.'
       );
     }
   };
@@ -464,8 +464,17 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
       </div>
 
       {errorMessage && (
-        <div className="mb-4 p-3 bg-red-50 text-red-700 text-xs font-bold rounded-xl border border-red-200">
-          ⚠️ {errorMessage}
+        <div className="mb-4 p-3.5 bg-amber-50 text-amber-900 text-xs font-semibold rounded-xl border border-amber-200 space-y-2.5">
+          <p>{errorMessage}</p>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full h-9 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold rounded-lg flex items-center justify-center gap-2 shadow-xs transition-colors no-underline"
+          >
+            <WhatsAppIcon className="w-4 h-4 fill-white" />
+            <span>Chat on WhatsApp for Instant Quote</span>
+          </a>
         </div>
       )}
 

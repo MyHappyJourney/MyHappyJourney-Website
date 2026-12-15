@@ -114,7 +114,7 @@ export const WhatsAppModal: React.FC<WhatsAppModalProps> = ({
       });
 
       if (!result.success || !result.ok) {
-        setError(result.message || 'Unable to submit enquiry to CRM. Please try again.');
+        setError(result.message || 'We could not complete your request just now. Please try again in a moment.');
         setIsSubmitting(false);
         return;
       }

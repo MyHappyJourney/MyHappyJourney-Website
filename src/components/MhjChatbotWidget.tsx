@@ -500,12 +500,32 @@ export function MhjChatbotWidget() {
 
       if (data.sessionToken) setSessionToken(data.sessionToken);
       if (data.requirements) setRequirements(data.requirements);
-      setQuickReplies(Array.isArray(data.suggestedQuickReplies) ? data.suggestedQuickReplies : []);
+      const rawChips: string[] = Array.isArray(data.suggestedQuickReplies)
+        ? data.suggestedQuickReplies
+        : [];
+      setQuickReplies(
+        rawChips.filter((c) => !/check\s+whatsapp\s+link|whatsapp\s+link/i.test(c.trim())),
+      );
 
-      const fullReply =
+      const rawReply =
         typeof data.replyText === 'string' && data.replyText.trim()
           ? data.replyText.trim()
           : 'Here are the holiday details I put together for you.';
+      const extractedWaMatch = rawReply.match(/https?:\/\/wa\.me\/[^\s)\]]+/i);
+      const extractedWaUrl = extractedWaMatch ? extractedWaMatch[0].replace(/[.,!?;:]+$/, '') : '';
+      const fullReply =
+        rawReply
+          .replace(
+            /\s*(?:You can also reach out|You can reach us|Reach out|Check updates|Or connect|Tap here|Click below)[^.!?\n]*\bvia\s+https?:\/\/wa\.me\/\S*[.!?\s]*/gi,
+            ' ',
+          )
+          .replace(/https?:\/\/wa\.me\/\S*[.,!?]?/gi, '')
+          .replace(/[ \t]{2,}/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim() || rawReply;
+
+      const resolvedWhatsappUrl =
+        (typeof data.whatsappUrl === 'string' && data.whatsappUrl) || extractedWaUrl || '';
 
       const hasQuoteResult = Array.isArray(data.tiers) && data.tiers.length > 0;
       const hasDayPlans = Array.isArray(data.itinerary?.dayPlans) && data.itinerary.dayPlans.length > 0;
@@ -523,9 +543,7 @@ export function MhjChatbotWidget() {
               routeSummary: data.itinerary?.routeSummary,
             }
           : {}),
-        ...(typeof data.whatsappUrl === 'string' && data.whatsappUrl
-          ? { whatsappUrl: data.whatsappUrl }
-          : {}),
+        ...(resolvedWhatsappUrl ? { whatsappUrl: resolvedWhatsappUrl } : {}),
         ...(hasQuoteResult
           ? {
               tiers: data.tiers as TierQuote[],
