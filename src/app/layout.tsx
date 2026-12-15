@@ -3,6 +3,7 @@ import Script from 'next/script';
 import './globals.css';
 import { ReduxProvider } from '../store/ReduxProvider';
 import { AttributionTracker } from '../components/AttributionTracker';
+import { MhjChatbotWidget } from '../components/MhjChatbotWidget';
 
 export const metadata: Metadata = {
   title: 'My Happy Journey Website - Handcrafted Kerala Tour Packages',
@@ -63,6 +64,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           />
         </noscript>
         <ReduxProvider>{children}</ReduxProvider>
+        <MhjChatbotWidget />
       </body>
     </html>
   );

@@ -30,6 +30,7 @@ export interface LeadData {
   pickup_point?: string;
   travel_mode?: string;
   ticket_booked?: string;
+  planning_intent?: string;
 }
 
 export interface BasicCRMLeadPayload {
@@ -123,6 +124,7 @@ export function formatCRMLeadPayload(data: LeadData, defaultDestination: string 
     pickup_point: data.pickup_point || undefined,
     travel_mode: data.travel_mode || undefined,
     ticket_booked: data.ticket_booked || undefined,
+    planning_intent: data.planning_intent || undefined,
   };
 }
 

@@ -19,7 +19,6 @@ import { Footer } from './components/Footer';
 import { PackageItem } from './types';
 import { Loader } from './components/Loader';
 import { WhatsAppModal } from '../../components/WhatsAppModal';
-import { FloatingWhatsApp } from '../../components/FloatingWhatsApp';
 
 interface KeralaHoneymoonLandingPageProps {
   onBackToHome?: () => void;
@@ -143,9 +142,6 @@ export const KeralaHoneymoonLandingPage: React.FC<KeralaHoneymoonLandingPageProp
           onClose={() => setIsQuoteModalOpen(false)}
           preselectedPackageId={quotePackageId}
         />
-
-        {/* Floating WhatsApp Button */}
-        <FloatingWhatsApp />
 
         {/* WhatsApp Chat Modal Popup */}
         <WhatsAppModal

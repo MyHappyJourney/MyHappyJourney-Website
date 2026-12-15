@@ -22,6 +22,7 @@ export interface CRMLeadPayload {
   pickup_point?: string;
   travel_mode?: string;
   ticket_booked?: string;
+  planning_intent?: string;
 }
 
 /**

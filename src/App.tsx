@@ -13,7 +13,6 @@ import { WhyChooseSection } from './components/WhyChooseSection';
 import { Reviews } from './components/Reviews';
 import { PlanTripFormSection } from './components/PlanTripFormSection';
 import { StickyMobileCTA } from './components/StickyMobileCTA';
-import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
 import { PackagesPage } from './components/PackagesPage';
 import { ReviewsPage } from './components/ReviewsPage';
@@ -373,9 +372,6 @@ export default function App() {
         {!isDedicatedLandingPage && (
           <Footer onNavigate={navigateTo} />
         )}
-
-        {/* Floating WhatsApp Button */}
-        <FloatingWhatsApp />
 
         {/* Sticky Mobile Bottom Quick Action Bar */}
         {!isDedicatedLandingPage && (

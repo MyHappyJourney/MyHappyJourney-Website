@@ -13,6 +13,7 @@ export interface LeadFormFields {
   budget: string;
   travel_mode: string;
   ticket_booked: string;
+  planning_intent: string;
   currentStep: number;
 }
 
@@ -35,6 +36,7 @@ export const defaultFields = (initialDuration = '6 NIGHTS / 7 DAYS (6N / 7D)', i
   budget: '',
   travel_mode: '',
   ticket_booked: '',
+  planning_intent: '',
   currentStep: 1,
 });
 
@@ -112,6 +114,11 @@ const leadFormSlice = createSlice({
       ensureInstance(state, instanceId);
       state.instances[instanceId].ticket_booked = value;
     },
+    setPlanningIntent: (state, action: PayloadAction<{ instanceId: string; value: string }>) => {
+      const { instanceId, value } = action.payload;
+      ensureInstance(state, instanceId);
+      state.instances[instanceId].planning_intent = value;
+    },
     setCurrentStep: (state, action: PayloadAction<{ instanceId: string; value: number }>) => {
       const { instanceId, value } = action.payload;
       ensureInstance(state, instanceId);
@@ -137,6 +144,7 @@ export const {
   setBudget,
   setTravelMode,
   setTicketBooked,
+  setPlanningIntent,
   setCurrentStep,
   resetForm,
 } = leadFormSlice.actions;
