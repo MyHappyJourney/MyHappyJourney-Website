@@ -21,7 +21,6 @@ import { PackageModal } from '../../components/PackageModal';
 import { QuoteModal } from '../../components/QuoteModal';
 import { Loader } from '../../components/Loader';
 import { WhatsAppModal } from '../../../../components/WhatsAppModal';
-import { FloatingWhatsApp } from '../../../../components/FloatingWhatsApp';
 
 interface CochinLandingPageProps {
   onBackToHome?: () => void;
@@ -155,12 +154,6 @@ export const CochinLandingPage: React.FC<CochinLandingPageProps> = () => {
         isOpen={isQuoteModalOpen}
         onClose={() => setIsQuoteModalOpen(false)}
         preselectedPackageId={quotePackageId}
-      />
-
-      {/* Floating WhatsApp Button */}
-      <FloatingWhatsApp
-        destinationOverride="Cochin Pickup Enquiry"
-        defaultMessageOverride="Hi, I'm looking for a Kerala tour package with pickup from Cochin. Please share details."
       />
 
       {/* WhatsApp Chat Modal Popup */}

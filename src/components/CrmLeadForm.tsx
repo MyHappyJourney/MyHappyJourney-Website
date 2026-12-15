@@ -46,6 +46,7 @@ import {
   setBudget,
   setTravelMode,
   setTicketBooked,
+  setPlanningIntent,
   setCurrentStep,
   resetForm,
   defaultFields,
@@ -120,6 +121,7 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
   const budget = fields.budget;
   const travel_mode = fields.travel_mode;
   const ticket_booked = fields.ticket_booked;
+  const planning_intent = fields.planning_intent;
   const currentStep = fields.currentStep;
 
   const [loading, setLoading] = useState(false);
@@ -245,6 +247,11 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
       return;
     }
 
+    if (!planning_intent) {
+      setErrorMessage('Please select whether you are planning to book or just looking at options.');
+      return;
+    }
+
     // Construct Exact CRM payload
     const attribution = getAttribution();
     const crmPayload: CRMLeadPayload = {
@@ -260,6 +267,7 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
       budget: budget.trim(),
       travel_mode: travel_mode.trim(),
       ticket_booked: ticket_booked.trim(),
+      planning_intent: planning_intent.trim(),
       visitor_id: getVisitorId(),
       ...(showPickupPointField && pickupPoint ? { pickup_point: pickupPoint } : {}),
       ...attribution,
@@ -717,6 +725,35 @@ export const CrmLeadForm: React.FC<CrmLeadFormProps> = ({
                 </div>
               </div>
             )}
+
+            {/* Mandatory Planning Intent Field */}
+            <div>
+              <label className="block text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1">
+                Trip Stage <span className="text-red-500">*</span>
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: 'Planning to Book', value: 'Planning a trip' },
+                  { label: 'Just Looking', value: 'Just looking at options' },
+                ].map((item) => {
+                  const isSelected = planning_intent === item.value;
+                  return (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => dispatch(setPlanningIntent({ instanceId, value: item.value }))}
+                      className={`h-10.5 rounded-xl border text-xs sm:text-sm font-extrabold transition-all flex items-center justify-center cursor-pointer shadow-xs ${
+                        isSelected
+                          ? 'bg-[#0B3996] text-white border-[#0B3996] shadow-md ring-2 ring-[#0B3996]/20'
+                          : 'bg-gray-50 text-gray-700 border-gray-300 hover:bg-gray-100'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Optional Pickup Point Field */}
             {showPickupPointField && (

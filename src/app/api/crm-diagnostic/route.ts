@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 async function handleCrmDiagnostic(req: NextRequest) {
   const crmUrl =
     process.env.CRM_LEAD_API_URL ||
-    'https://www.myhappyjourney.co.in/controller/external_website_lead/external_lead_receiver.php';
+    (process.env.NEXT_PUBLIC_CRM_URL
+      ? `${process.env.NEXT_PUBLIC_CRM_URL.replace(/\/$/, '')}/api/webhooks/landing-page`
+      : 'http://localhost:3000/api/webhooks/landing-page');
   const crmApiKey = process.env.CRM_LEAD_API_KEY || '';
 
   let reqBody: any = null;
@@ -24,6 +26,7 @@ async function handleCrmDiagnostic(req: NextRequest) {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
+        'x-webhook-key': crmApiKey,
         'X-API-Key': crmApiKey,
       },
       body: JSON.stringify(testPayload),
