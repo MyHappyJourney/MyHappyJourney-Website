@@ -176,11 +176,52 @@ export function MhjChatbotWidget() {
   const typingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stateResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const autoOpenTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const idleFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const streamTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const trackedLeadRef = useRef(false);
   const autoOpenFiredRef = useRef(false);
+  const flushedAbandonedRef = useRef(false);
+  const sessionTokenRef = useRef(sessionToken);
+  const requirementsRef = useRef(requirements);
   const threadEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    sessionTokenRef.current = sessionToken;
+    requirementsRef.current = requirements;
+  }, [sessionToken, requirements]);
+
+  const flushAbandonedLead = useCallback((useBeacon = false) => {
+    if (trackedLeadRef.current || flushedAbandonedRef.current) return;
+    const req = requirementsRef.current;
+    const digits = (req.mobile || '').replace(/\D/g, '');
+    if (!req.fullName || req.fullName.trim().length < 2 || digits.length < 10) return;
+    if (req.flowStage === 'COMPLETED') return;
+
+    flushedAbandonedRef.current = true;
+    const payload = JSON.stringify({
+      action: 'FLUSH_ABANDONED',
+      destination: req.destination || 'Kerala',
+      sessionToken: sessionTokenRef.current,
+      requirements: req,
+      attribution: getAttribution(),
+    });
+
+    if (useBeacon && typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      const blob = new Blob([payload], { type: 'application/json' });
+      navigator.sendBeacon('/api/holiday-assistant', blob);
+      return;
+    }
+
+    fetch('/api/holiday-assistant', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {
+      // Ignore background flush errors
+    });
+  }, []);
 
   const clearAsyncTimers = useCallback(() => {
     if (typingTimerRef.current) clearTimeout(typingTimerRef.current);
@@ -218,11 +259,40 @@ export function MhjChatbotWidget() {
         // Keep widget usable with local fallback if health check is transiently unreachable
       });
 
+    const handlePageExit = () => flushAbandonedLead(true);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') flushAbandonedLead(true);
+    };
+    window.addEventListener('pagehide', handlePageExit);
+    document.addEventListener('visibilitychange', handleVisibility);
+
     return () => {
       cancelled = true;
+      window.removeEventListener('pagehide', handlePageExit);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      if (idleFlushTimerRef.current) clearTimeout(idleFlushTimerRef.current);
       abortActiveRequest();
     };
-  }, [abortActiveRequest]);
+  }, [abortActiveRequest, flushAbandonedLead]);
+
+  useEffect(() => {
+    if (idleFlushTimerRef.current) {
+      clearTimeout(idleFlushTimerRef.current);
+      idleFlushTimerRef.current = null;
+    }
+    const digits = (requirements.mobile || '').replace(/\D/g, '');
+    if (
+      !trackedLeadRef.current &&
+      !flushedAbandonedRef.current &&
+      requirements.fullName &&
+      digits.length >= 10 &&
+      requirements.flowStage !== 'COMPLETED'
+    ) {
+      idleFlushTimerRef.current = setTimeout(() => {
+        flushAbandonedLead(false);
+      }, 120000);
+    }
+  }, [requirements, messages.length, inputText, flushAbandonedLead]);
 
   const focusInputSafely = useCallback(() => {
     if (typeof document === 'undefined') return;
@@ -302,6 +372,7 @@ export function MhjChatbotWidget() {
       autoOpenTimerRef.current = null;
     }
     if (open) {
+      flushAbandonedLead(false);
       // Closing cancels any stuck/pending request and restores calm IDLE state
       abortActiveRequest();
       setOpen(false);
@@ -319,8 +390,10 @@ export function MhjChatbotWidget() {
   };
 
   const handleResetChat = () => {
+    flushAbandonedLead(false);
     abortActiveRequest();
     trackedLeadRef.current = false;
+    flushedAbandonedRef.current = false;
     setSessionToken(createSessionId());
     setRequirements(DEFAULT_REQUIREMENTS);
     setErrorMsg(null);
@@ -555,11 +628,14 @@ export function MhjChatbotWidget() {
           : {}),
       };
 
+      const isLeadCompleted = Boolean(
+        hasQuoteResult || data.readyForQuote || data.trackingEvent || data.enquiryCode,
+      );
       setMessages((prev) => [...prev, botMsg]);
       setMiloState('RESPONDING');
-      streamBotResponse(botId, fullReply, hasQuoteResult ? 'SUCCESS' : 'IDLE');
+      streamBotResponse(botId, fullReply, isLeadCompleted ? 'SUCCESS' : 'IDLE');
 
-      if (hasQuoteResult) {
+      if (isLeadCompleted) {
         fireLeadConversionTracking(data.trackingEvent);
       }
     } catch (err) {

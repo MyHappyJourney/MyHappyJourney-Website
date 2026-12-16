@@ -35,10 +35,13 @@ export async function POST(req: NextRequest) {
 
   let body: Record<string, unknown> = {};
   try {
-    body = (await req.json()) as Record<string, unknown>;
+    const rawText = await req.text();
+    body = rawText ? (JSON.parse(rawText) as Record<string, unknown>) : {};
   } catch {
     return NextResponse.json({ ok: false, error: 'Please enter a valid message for Maya.' }, { status: 400 });
   }
+
+  const forwardedAction = body.action === 'FLUSH_ABANDONED' ? 'FLUSH_ABANDONED' : 'CHAT_STEP';
 
   try {
     const controller = new AbortController();
@@ -52,7 +55,7 @@ export async function POST(req: NextRequest) {
         ...(process.env.CRM_LEAD_API_KEY ? { 'x-api-key': process.env.CRM_LEAD_API_KEY } : {}),
       },
       body: JSON.stringify({
-        action: 'CHAT_STEP',
+        action: forwardedAction,
         destination: typeof body.destination === 'string' ? body.destination : 'Kerala',
         sessionToken: typeof body.sessionToken === 'string' ? body.sessionToken : undefined,
         message: typeof body.message === 'string' ? body.message : '',
